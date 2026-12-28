@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Florence Say</title>
+        <link rel="stylesheet" href="./style.css">
+    </head>
+    <body>
+        <header id="gameHeader">
+            <div class="welcome-screen">
+                <div class="welcome-image">
+                    <!-- Add a picture later -->
+                </div>
+                <div class="welcome-content">
+                    <h1>Florence Say</h1>
+                    <p>There must be some kind of way out of here // Imagine there's no heaven</p>
+                    <button id="playButton" type="button">Play</button>
+                </div>
+            </div>
+            <div class="compact-header">
+                <button id="welcomeButton" type="button" aria-label="Return to welcome screen" title="Return to welcome screen">[*]</button>
+                <h1>Florence Say</h1>
+                <section class="resources">
+                    <p class="resource" id="goodwillResource" hidden><strong>Goodwill</strong> <span id="goodwill">0</span></p>
+                    <p class="resource"><strong>Gold</strong> £ <span id="gold">0</span> </p>
+                    <p class="resource"><strong>Harvest</strong> <span id="harvest">12</span></p>
+                </section>
+            </div>
+        </header>
+        <main id="gameContent" hidden>
+            <aside class="sidebar">
+                <!-- SHRINE -->
+                <section class="shrine">
+                    <button id="prayButton">
+                        <p>Click to Pray</p>
+                        <strong><span id="prayerPower">1</span> Goodwill/sec</strong>
+                    </button>
+                    <!-- Need to connect to code -->
+                    <div class="prayer-stats">
+                        <p><strong>Total prayers offered/</strong> <span id="prayerCount">0</span></p>
+                    </div>
+                </section>
+                <!-- PHASE PROGRESSION -->
+                <section class="plague" id="phaseProgression">
+                    <div class="plague-description" id="plagueProgressionDisplay">
+                        <h2>Plague Severity</h2>
+                        <p><span id="plague">100</span>%</p>
+                    </div>
+                    <div class="plague-bar" id="plagueBar">
+                        <div id="plagueFill"></div>
+                    </div>
+
+                    <div class="plague-description" id="goodwillProgressionDisplay" hidden>
+                        <h2>Goodwill Generated</h2>
+                        <p><span id="cumulativeGoodwill">0</span></p>
+                    </div>
+                </section>
+                <!-- NAVIGATION -->
+                <nav class="game-menu">
+                    <h2>Menu | The Mayor's Office</h2>
+                    <button class="menu-button active" data-panel="correspondencesPanel">Correspondences <span id="correspondenceNotification">[NEW]</span></button>
+                    <button class="menu-button" data-panel="institutionsPanel" hidden>Institutions <span id="institutionsNotification" hidden>[NEW]</span></button>
+                    <button class="menu-button" data-panel="improvementsPanel">Improvements <span id="improvementsNotification" hidden>[NEW]</span></button>
+                </nav>
+                           <!-- THE SECRET(?) DEBUGGING PANEL -->
+            <section id="debugSection">
+                <button id="debugToggle">Show/Hide Debugging</button>
+                <div id="debugPanel" hidden>
+                    <h2>Debug Information</h2>
+                    <div id="debugResources">
+                        <h3>Resources</h3>
+                        <p>Goodwill: <span id="debugGoodwill"></span></p>
+                        <p>Gold: <span id="debugGold"></span></p>
+                        <p>Harvest: <span id="debugHarvest"></span></p>
+                        <p>Plague: <span id="debugPlague"></span></p>
+                    </div>
+                    <div id="debugProduction">
+                        <h3>Production</h3>
+                        <p>Farm production/sec: <span id="debugFarmRate"></span></p>
+                        <p>Food consumption/sec: <span id="debugFoodConsumption"></span></p>
+                        <p>Goodwill generation/sec: <span id="debugGoodwillRate"></span></p>
+                        <p>Goodwill per prayer: <span id="debugPrayerPower"></span></p>
+                        <p>Goodwill allocation: <span id="debugGoodwillAllocation"></span></p>
+                    </div>
+                    <div id="debugPlagueCalc">
+                        <h3>Plague Calculation</h3>
+                        <p>Current plague: <span id="debugPlagueLevel"></span></p>
+                        <p>Reduction progress: <span id="debugPlagueProgress"></span></p>
+                        <p>Goodwill required: <span id="debugPlagueCost"></span></p>
+                        <p>Cost multiplier: <span id="debugPlagueMultiplier"></span></p>
+                    </div>
+                    <div id="debugUpgrades">
+                        <h3>Upgrades & Milestones</h3>
+                        <p>Prayer upgrade: <span id="debugPrayerUpgrade"></span></p>
+                        <p>Communal prayer: <span id="debugCommunalPrayer"></span></p>
+                        <p>Communal labour: <span id="debugCommunalLabour"></span></p>
+                        <p>Improved cultivation: <span id="debugCultivation"></span></p>
+                        <p>Bishop arrived: <span id="debugBishop"></span></p>
+                    </div>
+                    <div id="debugEvents">
+                        <h3>Event Log</h3>
+                        <ul id="debugEventList"></ul>
+                    </div>
+                </div>
+            </section>
+            </aside>
+            <section class="game-panel">
+                <!-- INSTITUTIONS -->
+                <section id="institutionsPanel" class="menu-panel">
+                    <h2>Institutions</h2>
+                    <!-- TABS -->
+                    <nav class="institutions-tabs" aria-label="Institutions">
+                        <button class="institution-tab active" data-institution="shrineTab" type="button">Religion</button>
+                        <button class="institution-tab" data-institution="farmTab" type="button">Food</button>
+                        <button class="institution-tab" id="apothecaryTabButton" data-institution="apothecaryTab" type="button" hidden>Medicine <span id="apothecaryTabNotification" hidden>[NEW]</span></button>
+                    </nav>
+                    <!-- SHRINE -->
+                    <section id="shrineTab" class="institution-content">
+                        <h2>The Shrine</h2>
+                        <div class="institution-stats">
+                            <p id="cumulativeGoodwillStatistic" hidden>Total Goodwill Acquired: <span id="cumulativeGoodwillStatisticDisplay">0</span></p>
+                            <p id="passiveGoodwillStatistic" hidden>Passive Goodwill: <span id="passiveGoodwill">0</span>/sec</p>
+                        </div>
+                        <section class="upgrades upgrade-columns">
+                            <div class="upgrade upgrade-column">
+                                <h3>Devotional Training</h3>
+                                <p>Increase Goodwill generated per prayer by 1.</p>
+                                <p>Cost: <span id="prayerUpgradeCostDisplay">10</span> Gold</p>
+                                <button id="prayerUpgradeButton">Purchase</button>
+                            </div>
+                            <div class="upgrade upgrade-column" id="communalPrayerSection" hidden>
+                                <h3>Communal Prayer</h3>
+                                <p>Generate passive Goodwill.</p>
+                                <p>Cost: <span id="communalPrayerCostDisplay">10</span> Goodwill</p>
+                                <button id="communalPrayerButton">Establish</button>
+                            </div>
+                        </section>
+                        <section class="upgrades upgrade-columns">
+                            <div class="upgrade upgrade-column">
+                                <h3>Divine Accounts</h3>
+                                <p>Reveal the Shrine's accumulated and ongoing Goodwill generation.</p>
+                                <p>Cost: 100 Harvest</p>
+                                <button id="divineAccountsButton" onclick="buyDivineAccounts()">Purchase</button>
+                            </div>
+                            <div class="upgrade upgrade-column">
+                                <h3>Greater Devotion</h3>
+                                <p>Double all Goodwill generation.</p>
+                                <p>Cost: 1,000 Harvest</p>
+                                <button id="greaterDevotionButton" onclick="buyGreaterDevotion()">Purchase</button>
+                            </div>
+                            <div class="upgrade upgrade-column">
+                                <h3>The People's Offering</h3>
+                                <p>Receive a generous contribution from the faithful.</p>
+                                <p>Cost: 2,500 Harvest</p>
+                                <button id="peoplesOfferingButton" onclick="buyPeoplesOffering()">Purchase</button>
+                            </div>
+                        </section>
+                    </section>
+                    <!-- FARM -->
+                    <section id="farmTab" class="institution-content" hidden>
+                        <h2>Massbridge Farm</h2>
+                        <div class="institution-stats">
+                            <p id="harvestRateStatistic" hidden>Harvest per second: 0</p>
+                            <p id="cumulativeHarvestStatistic" hidden>Total Harvest produced: 0</p>
+                        </div>
+                        <section class="upgrades">
+                            <div class="upgrade" id="communalLabourSection" hidden>
+                                <h3>Communal Labour</h3>
+                                <p>Organise additional labour to improve agricultural production.</p>
+                                <p>Cost: <span id="communalLabourCostDisplay">10</span> Goodwill</p>
+                                <button id="communalLabourButton">Organise Communal Labour</button>
+                            </div>
+                            <div class="upgrade upgrade-columns" id="farmUpgradeSection" hidden>
+                                <div class="upgrade upgrade-column">
+                                    <h3>Agricultural Ledger</h3>
+                                    <p>Reveal harvest generation per second.</p>
+                                    <p>Cost: 10 gold</p>
+                                    <button id="agriculturalLedgerButton" onclick="buyAgriculturalLedger()">Agricultural Ledger (10 Gold)</button>
+                                </div>
+                                <div class="upgrade upgrade-column">
+                                    <h3>Improved Cultivation</h3>
+                                    <p>Increase harvest production by 10 per second.</p>
+                                    <p>Cost: 200 gold</p>
+                                    <button id="farmUpgradeButton">Purchase</button>
+                                </div>
+                                <div class="upgrade-column">
+                                    <h3>Market Expansion</h3>
+                                    <p>Expand Massbridge's agricultural trade and secure a substantial Harvest reserve.</p>
+                                    <p>Cost: 500 gold</p>
+                                    <button id="marketExpansionButton" onclick="buyMarketExpansion()">Purchase</button>
+                                </div>
+                            </div>
+                            <div class="farm-counter">
+                                <p>Harvest stored</p>
+                                <strong id="harvestDisplay">0</strong>
+                            </div>
+                        </section>
+                        <section class="distribution upgrade" id="distributionSection" hidden>
+                            <h2>Surplus Distribution</h2>
+                            <p>Harvest available for distribution after feeding the population:</p>
+                            <strong id="surplusDisplay">0.00</strong>
+                            <div class="allocation-control">
+                                <label for="goodwillAllocation">
+                                    Offerings to Florence: <strong id="goodwillAllocationDisplay">50%</strong>
+                                </label>
+                                <input type="range" id="goodwillAllocation" min="0" max="100" value="50" step="5">
+                            </div>
+                            <div class="distribution-results">
+                                <p>Allocated to offerings: <strong id="offeringAmount">0.00</strong></p>
+                                <p>Allocated to trade: <strong id="tradeAmount">0.00</strong></p>
+                                <p>Goodwill generated: <strong id="offeringGoodwill">0.00</strong></p>
+                                <p>Gold generated: <strong id="tradeGold">0.00</strong></p>
+                            </div>
+                        </section>
+                    </section>
+                    <!-- APOTHECARY -->
+                    <section id="apothecaryTab" class="institution-content" hidden>
+                        <section class="apothecary" id="apothecarySection" hidden>
+                            <h2>Carrie's Apothecary</h2>
+                            <div id="apothecaryEstablishment" class="upgrade">
+                                <h3>Unlock Clinic</h3>
+                                <p>Revive Massbridge's clinic for medical treatment.</p>
+                                <p>Cost: <span id="apothecaryEstablishmentCost">30</span> gold</p>
+                                <button id="establishApothecaryButton">Establish</button>
+                            </div>
+                            <div id="apothecaryUpgrades" hidden>
+                                <p>Medical treatment: <span id="medicalRate">0.010</span>% plague reduction per second</p>
+                                <p>Upgrade cost: <span id="medicalUpgradeCost">25</span> gold</p>
+                                <button id="medicalUpgradeButton">Improve Medical Treatment</button>
+                            </div>
+                        </section>
+                        <div id="abandonedClinicMessage" class="upgrade" hidden>
+                            <h2>The Abandoned Clinic</h2>
+                            <p>The clinic stands empty. Carrie's notes lie scattered across her desk. There is no sign of her.</p>
+                        </div>
+                        <div id="clinicRecyclingSection" class="upgrade" hidden>
+                            <h2>Close the Clinic & Recoup</h2>
+                            <p>Recover what remains of the clinic's resources and put them towards the town's continued prosperity.</p>
+                            <p>Permanent production bonus: <span id="clinicMultiplierDisplay">0%</span></p>
+                            <button id="clinicRecyclingButton">Dismantle</button>
+                        </div>
+                    </section>
+                </section>
+                <!-- CORRESPONDENCES -->
+                <section id="correspondencesPanel" class="menu-panel" hidden>
+                    <h2>Correspondences</h2>
+                    <div id="correspondenceList" class="correspondence-list">
+                        <p id="correspondenceEmpty">No correspondences received.</p>
+                    </div>
+                </section>
+                <!-- IMPROVEMENTS -->
+                <section id="improvementsPanel" class="menu-panel" hidden>
+                    <h2>Improvements</h2>
+                    <section class="upgrades">
+                        <div class="upgrade" id="organisedEffortSection" hidden>
+                            <h3>Organised Effort</h3>
+                            <p>Improve the efficiency of all goodwill generation by 50%.</p>
+                            <p>Cost: 250 Goodwill, 100 Gold, 50 Harvest</p>
+                            <button id="organisedEffortButton">Establish</button>
+                        </div>
+                        <div class="upgrade" id="improvedInfrastructureSection" hidden>
+                            <h3>Improved Infrastructure</h3>
+                            <p>Increase all Harvest production by 50%.</p>
+                            <p>Cost: 150 Goodwill, 75 Gold, 40 Harvest</p>
+                            <button id="improvedInfrastructureButton">Establish</button>
+                        </div>
+                        <div class="upgrade" id="prosperousSettlementSection" hidden>
+                            <h3>Prosperous Settlement</h3>
+                            <p>Increase all Gold generation by 50%.</p>
+                            <p>Cost: 200 Goodwill, 100 Gold, 60 Harvest</p>
+                            <button id="prosperousSettlementButton">Establish</button>
+                        </div>
+                        <div class="upgrade" id="woodlandClearingSection" hidden>
+                            <h3>Clear the Woodland</h3>
+                            <p>Cut down the remaining trees to make room for the town's expansion.</p>
+                            <p>Cost: 100,000 Cumulative Goodwill, 750 Gold, 1,000 Harvest</p>
+                            <button id="woodlandClearingButton">Begin Clearing</button>
+                        </div>
+                    </section>
+                </section>
+                <!-- NOTIFICATIONS -->
+                <section id="notificationHistoryPanel" class="menu-panel" hidden>
+                    <h2>Notification History</h2>
+                    <div id="notificationHistoryList">
+                        <p>No notifications yet.</p>
+                    </div>
+                </section>
+            </section>
+        </main>
+        <footer id="gameFooter">
+            <span id="latestNotification">Welcome to Massbridge.</span>
+            <span id="latestNotificationButton"> [VIEW NOTIFICATIONS]</span>
+        </footer>
+        <script src="script.js"></script>
+    </body>
+</html>

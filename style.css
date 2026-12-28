@@ -1,0 +1,618 @@
+/*
+Crude pixel illustrations
+Fixed width, compact screen
+Minimal animations save for occassional blinking text or frame changes
+*/
+
+@font-face {
+    font-display: swap;
+    font-family: "Pixelspace";
+    font-style: normal;
+    font-weight: 400;
+    src: url('./Pixelspace-Regular.ttf');
+}
+
+:root {
+    /* Colour Palette */
+    --one: #9B5348;     /* Sudan Brown */
+    --two: #b3E8C2;     /* Glaucuous(?) Green */
+    --three: #000000;   /* Black */ /* Sourced from that one book, yes */
+    /* Typography */
+    --font: .75rem;       /* I'm obsessed with REM now btw sorry */
+    --line-height: 1.5;
+    /* Spacing */
+    --space-xs: .25rem;
+    --space-sm: .5rem;
+    --space-md: .75rem;
+    --space-lg: 1rem;
+    --space-xl: 1.5rem;
+    /* Layout */
+    --border: 1px solid var(--one);
+    --page-padding: clamp(.5rem, 2vw, 1.25rem);
+    --content-width: 1100px;
+}
+
+/* -------------------------
+GENERAL STYLING
+------------------------- */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    scrollbar-color: var(--one) var(--three);
+    scrollbar-width: thin;
+}
+
+*::selection {background: var(--one); color: var(--three);}
+
+body {
+    background: var(--three);
+    color: var(--two);
+    font-family: 'Pixelspace', 'Courier New', Courier, monospace;
+    font-size: var(--font);
+    line-height: var(--line-height);
+    padding: var(--page-padding);
+}
+
+h1, h2, h3 {
+    font-size: var(--font);
+    font-weight: normal;
+    text-transform: uppercase;
+    margin-bottom: var(--space-sm);
+}
+
+h1 {color: var(--two);}
+
+h3 {color: var(--two); font-style: italic;}
+
+strong {font-weight: normal;}
+
+[hidden] {display: none !important;}
+
+/* Style smalls or remove entirely */
+
+/* -------------------------
+PUSH THE BUTTONS
+------------------------- */
+
+/* Default Reset */
+button {
+    background: transparent;
+    border: 1px solid transparent;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+}
+
+/* Special Cases */
+button:focus-visible, input:focus-visible, a:focus-visible {
+    outline: 2px solid var(--two);
+    outline-offset: 3px;
+}
+
+/* Game Actions */
+main .game-panel button:not(.institution-tab):not(.correspondence-entry button) {
+    border: var(--border);
+    margin-top: var(--space-md);
+    padding: var(--space-xs) var(--space-md) var(--space-md);
+    transition: background-color .15s ease;
+}
+
+main .game-panel button:hover:not(:disabled):not(.institution-tab):not(.correspondence-entry button) {
+    background: var(--one);
+    color: var(--three);
+}
+
+main .game-panel button:not(.institution-tab):not(.correspondence-entry button):disabled {
+    border: 1px dashed var(--one) !important;
+    background: transparent !important;
+    color: var(--one) !important;
+    cursor: not-allowed;
+}
+
+/* Institution Tabs */
+
+.institution-tab {
+    border: none;
+    padding: var(--space-sm) var(--space-md);
+}
+
+.institution-tab:hover {background: none;}
+
+.recycled {
+    color: var(--one);
+    border: none;
+    cursor: not-allowed;
+}
+
+/* Correspondence Buttons */
+
+.correspondence-entry button {
+    border: none;
+    display: flex;
+    justify-content: space-between;
+    padding: var(--space-xs);
+    text-align: left;
+    width: 100%;
+}
+
+.correspondence-separator {
+    text-align: center;
+    margin: var(--space-md) 0;
+    color: var(--one);
+}
+
+/* Navigation Hover */
+.menu-button:hover, .menu-button.active, .institution-tab:hover, .correspondence-entry > button:hover {color: var(--one);}
+
+/* -------------------------
+GAME HEADER
+------------------------- */
+
+#gameHeader {
+    background: var(--three);
+    border-bottom: var(--border);
+    margin: calc(-1 * var(--page-padding));
+    margin-bottom: var(--space-md);
+    overflow: hidden;
+    position: sticky;
+    top: 0;
+    transition: max-height .65s ease;
+    z-index: 100;
+}
+
+/* Welcome Screen */
+.welcome-screen {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+    justify-content: center;
+    max-height: 100svh;
+    min-height: 100svh;
+    overflow: hidden;
+    padding: var(--space-xl);
+    text-align: center;
+    transition: max-height .65s ease, opacity .3s ease, padding .65s ease;
+} 
+
+.welcome-image {
+    background: url('./images/welcome-screen.png') no-repeat center;
+    border: var(--border);
+    height: clamp(180px, 35vh, 350px);
+    width: min(100%, 500px);
+}
+
+.welcome-content h1 {
+    letter-spacing: .25rem;
+    margin: 0 0 var(--space-sm);
+}
+
+.welcome-content p {color: var(--one); margin-bottom: var(--space-xl);}
+
+#playButton {min-width: 150px;}
+
+/* Collapsed Header */
+.compact-header {
+    align-items: center;
+    display: grid;
+    gap: var(--space-md);
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    overflow: hidden;
+    padding: var(--space-md) ;
+    transition: max-height .65s ease, opacity .3s ease;
+}
+
+.compact-header h1 {margin: 0;}
+
+/* Resource Display */
+.resources {display: flex; gap: var(--space-sm);}
+
+.resource {white-space: nowrap;}
+ 
+/* Started Game State */
+#gameHeader.started .welcome-screen {
+    max-height: 0;
+    min-height: 0;
+    padding-bottom: 0;
+    padding-top: 0;
+    opacity: 0;
+    overflow: hidden;
+}
+
+#gameHeader.started .compact-header {max-height: 6rem; opacity: 1;}
+
+#gameContent[hidden] {display: none;}
+
+/* -------------------------
+MAIN LAYOUT
+------------------------- */
+ 
+main {
+    display: grid;
+    gap: var(--space-md);
+    grid-template-columns: minmax(220px, .85fr) minmax(0, 1.8fr);
+    height: calc(100svh - 8rem);
+    margin: 0 auto;
+    min-height: 24rem;
+    max-width: var(--content-width);
+    overflow: hidden;
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: var(--space-md);
+}
+
+.menu-panel > section, .institution-content > section {margin-bottom: var(--space-md);}
+
+.game-menu {border: var(--border); padding: var(--space-md);}
+
+.menu-button {
+    display: block;
+    padding: var(--space-xs);
+    text-align: left;
+    width: 100%;
+}
+
+.menu-button.active::before {content: "> ";}
+
+.menu-panel {min-width: 0;}
+
+/* -------------------------
+MAIN GAME PANEL
+------------------------- */
+
+.game-panel {
+    border: var(--border);
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--space-md);
+}
+
+/* Institution Tabs */
+.institutions-tabs {
+    border-bottom: var(--border);
+    display: flex;
+    flex-wrap: nowrap;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-md);
+    overflow-x: auto;
+}
+
+.institution-tab {
+    flex: 0 0 auto;
+    padding: var(--space-sm) var(--space-md);
+    white-space: nowrap;
+}
+
+.institution-tab:hover {background: none;}
+
+.institution-tab.active {color: var(--one);}
+.institution-tab.active::before {content: "> ";}
+.institution-tab.active::after {content: " <";}
+
+/* Institution Headers */
+.institution-content h2 {text-align: center;}
+.institution-content h2::before, .institution-content h2::after {
+    content: "+-------------------------+";
+    display: block;
+}
+
+/* Institution Stats*/
+.institution-stats {margin-bottom: var(--space-md);}
+
+/* Institution Upgrades*/
+.institution-content .upgrade {margin-bottom: var(--space-md)}
+
+/* -------------------------
+SHRINE & PRAYER
+------------------------- */
+
+.shrine {grid-row: span 2;}
+.shrine h2 {text-align: center;}
+
+.shrine > h2::before, .shrine > h2::after {
+    content: " --- + ----- + --- ";
+    display: block;
+    text-align: center;
+}
+
+#prayButton {
+    background: var(--three); /* Replace with image later*/
+    border: var(--border);
+    height: clamp(180px, 35vh, 350px);
+    margin: var(--space-xs) 0;
+    width: min(100%, 650px);
+}
+
+#prayButton:hover {color: var(--one);} /* Maybe temporary */
+
+.prayer-stats {border-top: var(--border); margin-top: var(--space-xs); padding-top: var(--space-xs);}
+.prayer-stats p {display: flex; justify-content: space-between;}
+
+.upgrade-columns {
+  display: flex;
+  gap: var(--space-md);
+}
+
+.upgrade-column {flex: 1;}
+.upgrade-column:not(:last-child) {border-right: var(--border);}
+
+/* -------------------------
+ALL THE PHLEGM
+------------------------- */
+
+.plague-description {
+    align-items: center;
+    display: flex;
+    gap: var(--space-md);
+    justify-content: space-between;
+}
+
+.plague-bar {
+    border: var(--border);
+    height: .5rem;
+    margin: var(--space-xs) 0;
+}
+
+#plagueFill {
+    background: var(--one); 
+    height: 100%; 
+    transition: width 0.2s linear;
+    width: 100%;
+}
+
+/* -------------------------
+CORRESPONDENCES
+------------------------- */
+
+.correspondence-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.correspondence-entry {
+    border: var(--border);
+    padding: var(--space-sm);
+}
+
+.correspondence-entry button {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--space-xs);
+    text-align: left;
+    width: 100%;
+}
+
+.correspondence-heading {
+    align-items: center;
+    display: flex;
+    gap: var(--space-sm);
+    justify-content: space-between;
+}
+
+.correspondence-status {white-space: nowrap;}
+
+.correspondence-body {
+    border-top: var(--border);
+    line-height: var(--line-height);
+    margin-top: var(--space-sm);
+    padding: var(--space-sm) var(--space-xs) var(--space-xs);
+    white-space: pre-line;
+}
+
+.correspondence-body p {margin: 0;}
+
+.correspondence-portrait {
+    display: block;
+    float: right;
+    object-fit: contain;
+    image-rendering: pixelated;
+    margin: 0 auto 12px;
+}
+
+/* -------------------------
+FARMING
+------------------------- */
+
+.farming h2 {color: var(--one);}
+
+.farm-counter {margin: var(--space-md) 0; text-align: center;}
+
+/* -------------------------
+SURPLUS DISTRIBUTION
+------------------------- */
+
+#goodwillAllocation {
+    accent-color: var(--one);
+    cursor: pointer; 
+    min-height: 1.5rem;
+    width: 100%;
+}
+
+.allocation-control {margin: var(--space-md) 0;}
+
+.distribution-results {border-top: var(--border); padding-top: var(--space-md);}
+
+/* -------------------------
+DEBUGGING PANEL
+------------------------- */
+
+#debugPanel {border-top: var(--border); margin-top: 12px; padding-top: 12px;}
+#debugPanel ul {padding-left: 20px;}
+#debugPanel li {margin-bottom: 4px;}
+
+/* -------------------------
+NOTIFICATIONS TAB
+------------------------- */
+
+#notificationHistoryPanel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+#notificationHistoryList {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.notification-entry {
+    border-bottom: var(--border);
+    padding-bottom: var(--space-sm);
+}
+
+.notification-time {
+    color: var(--one);
+    margin-right: var(--space-sm);
+}
+
+/* -------------------------
+FOOTER
+------------------------- */
+
+#gameFooter {
+    border-top: var(--border);
+    display: flex;
+    justify-content: space-between;
+    margin-left: calc(-1 * var(--page-padding));
+    margin-right: calc(-1 * var(--page-padding));
+    margin-top: var(--space-md);
+    padding: var(--space-md) var(--page-padding);
+    width: calc(100% + (2 * var(--page-padding)));
+}
+
+#latestNotificationButton:hover {
+    color: var(--one);
+    cursor: pointer; 
+}
+
+.notification-character {
+    display: inline-block;}
+
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+
+background:
+    repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        rgba(0, 0, 0, 0.18) 1px,
+        transparent 2px,
+        transparent 4px
+    );
+
+box-shadow:
+    inset 0 0 80px rgba(0, 0, 0, 0.4),
+    inset 0 0 20px rgba(0, 0, 0, 0.25);
+}
+
+.correspondence-statistics {
+    margin-top: 24px;
+    padding: 12px;
+    border: var(--border);
+}
+
+.correspondence-statistics h3 {
+    margin-top: 0;
+    margin-bottom: 12px;
+    text-align: center;
+    font-size: 14px;
+    letter-spacing: 1px;
+}
+
+.correspondence-statistics p {
+    margin: 6px 0;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: var(--border);
+    border-style: dashed;
+    padding-bottom: 4px;
+}
+
+/* -------------------------
+MOBILE LAYOUT
+------------------------- */
+
+@media (max-width: 650px) {
+    .compact-header {
+        grid-template-columns: auto minmax(0, 1fr);
+        row-gap: var(--space-xs);
+    }
+
+    .compact-header h1 {min-width: 0;}
+
+    .resources {
+        flex-wrap: wrap;
+        grid-column: 1 / -1;
+        justify-content: space-between;
+        gap: var(--space-xs) var(--space-md);
+    }
+
+    main {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+        overflow: visible;
+    }
+
+    .sidebar, .game-panel {overflow: visible;}
+
+    .shrine {order: -1;}
+
+    #prayButton {
+        height: 7rem;
+        width: 100%;
+    }
+
+    .plague {order: 1;}
+
+    #debugSection {order: 2;}
+
+    .game-menu {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        order: -1;
+    }
+    
+    .game-menu h2 {grid-column: 1 / -1;}
+
+    #gameFooter {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: var(--space-xs);
+        padding: var(--space-md) 0;
+    }
+
+    .population-stats {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: var(--space-xs);
+    }
+}
+
+/* -------------------------
+REDUCED MOTION
+------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}
